@@ -13,7 +13,7 @@
     </div>
 
     <div class="row g-3 mt-2">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card h-100" style="border-left: 5px solid var(--transit-blue);">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center mb-3">
@@ -22,26 +22,42 @@
                         </div>
                         <h5 class="card-title mb-0">Manage Users</h5>
                     </div>
-                    <p class="card-text text-muted">View, edit, and manage all registered commuters and admins in the system.</p>
+                    <p class="card-text text-muted">View and manage all registered users.</p>
                     <a href="/admin/accounts/customuser/" class="btn btn-primary btn-sm">
-                        <i class="bi bi-arrow-right me-1"></i>Open User Admin
+                        <i class="bi bi-arrow-right me-1"></i>User Admin
                     </a>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card h-100" style="border-left: 5px solid var(--safety-yellow);">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center mb-3">
                         <div class="stop-marker" style="background: var(--safety-yellow); color: var(--charcoal);">
+                            <i class="bi bi-signpost-split"></i>
+                        </div>
+                        <h5 class="card-title mb-0">Manage Routes</h5>
+                    </div>
+                    <p class="card-text text-muted">Create, edit, and delete transit routes.</p>
+                    <a href="/admin/transit/route/" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-right me-1"></i>Routes
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100" style="border-left: 5px solid var(--go-green);">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="stop-marker" style="background: var(--go-green);">
                             <i class="bi bi-geo-alt-fill"></i>
                         </div>
-                        <h5 class="card-title mb-0">Transit Data</h5>
+                        <h5 class="card-title mb-0">Manage Stops</h5>
                     </div>
-                    <p class="card-text text-muted">Routes, stops, and timetables will appear here in Phase 2.</p>
-                    <button class="btn btn-outline-secondary btn-sm" disabled>
-                        <i class="bi bi-clock me-1"></i>Coming Soon
-                    </button>
+                    <p class="card-text text-muted">Create, edit, and delete transit stops.</p>
+                    <a href="/admin/transit/stop/" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-right me-1"></i>Stops
+                    </a>
                 </div>
             </div>
         </div>
