@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Route, Stop, RouteStop, FavoriteRoute
+from .models import Route, Stop, RouteStop, FavoriteRoute, Timetable
 
 
 class RouteStopInline(admin.TabularInline):
@@ -26,3 +26,9 @@ class StopAdmin(admin.ModelAdmin):
 class FavoriteRouteAdmin(admin.ModelAdmin):
     list_display = ('user', 'route', 'created_at')
     list_filter = ('route',)
+
+@admin.register(Timetable)
+class TimetableAdmin(admin.ModelAdmin):
+    list_display = ('route_stop', 'arrival_time', 'departure_time')
+    list_filter = ('route_stop__route',)
+    search_fields = ('route_stop__stop__stop_name',)

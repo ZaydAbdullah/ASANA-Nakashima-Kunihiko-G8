@@ -13,35 +13,51 @@
     </div>
 
     <div class="row g-3 mt-2">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card h-100" style="border-left: 5px solid var(--transit-blue);">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center mb-3">
                         <div class="stop-marker me-3">
-                            <i class="bi bi-person-circle"></i>
+                            <i class="bi bi-search"></i>
                         </div>
-                        <h5 class="card-title mb-0">My Profile</h5>
+                        <h5 class="card-title mb-0">Find Routes</h5>
                     </div>
-                    <p class="card-text text-muted">Update your personal details and profile photo.</p>
-                    <a href="{% url 'profile' %}" class="btn btn-primary btn-sm">
-                        <i class="bi bi-arrow-right me-1"></i>Go to Profile
+                    <p class="card-text text-muted">Search public transport routes by code or name.</p>
+                    <a href="{% url 'transit:search' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-arrow-right me-1"></i>Search Routes
                     </a>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
+            <div class="card h-100" style="border-left: 5px solid var(--safety-yellow);">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="stop-marker" style="background: var(--safety-yellow); color: var(--charcoal);">
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                        <h5 class="card-title mb-0">My Favorites</h5>
+                    </div>
+                    <p class="card-text text-muted">View your saved routes (max 10).</p>
+                    <a href="{% url 'transit:favorites' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-star me-1"></i>View Favorites
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
             <div class="card h-100" style="border-left: 5px solid var(--go-green);">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center mb-3">
                         <div class="stop-marker" style="background: var(--go-green);">
-                            <i class="bi bi-map-fill"></i>
+                            <i class="bi bi-person-circle"></i>
                         </div>
-                        <h5 class="card-title mb-0">Find Routes</h5>
+                        <h5 class="card-title mb-0">My Profile</h5>
                     </div>
-                    <p class="card-text text-muted">Search transit routes and nearby stops. Available in Phase 2.</p>
-                    <button class="btn btn-outline-secondary btn-sm" disabled>
-                        <i class="bi bi-clock me-1"></i>Coming Soon
-                    </button>
+                    <p class="card-text text-muted">Update your personal information.</p>
+                    <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-right me-1"></i>Go to Profile
+                    </a>
                 </div>
             </div>
         </div>

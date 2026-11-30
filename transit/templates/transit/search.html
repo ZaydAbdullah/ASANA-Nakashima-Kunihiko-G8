@@ -1,0 +1,82 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Search Routes{% endblock %}
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex align-items-center mb-4">
+        <div class="stop-marker me-3" style="background: var(--transit-blue);">
+            <i class="bi bi-search"></i>
+        </div>
+        <div>
+            <h1 class="page-title mb-0">Find a Route</h1>
+            <p class="text-muted mb-0">Search by route code or name</p>
+        </div>
+    </div>
+
+    <div class="card ticket-card mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-2">
+                    <div class="col-md-9">{{ form.q }}</div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if query %}
+        <p class="text-muted">
+            <strong>{{ result_count }}</strong> route{{ result_count|pluralize }} found
+            for "<em>{{ query }}</em>"
+        </p>
+    {% else %}
+        <p class="text-muted">
+            <strong>{{ result_count }}</strong> active route{{ result_count|pluralize }} available
+        </p>
+    {% endif %}
+
+    {% if routes %}
+        <div class="row g-3">
+            {% for route in routes %}
+            <div class="col-md-6">
+                <div class="card ticket-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="mb-0">
+                                <span class="badge" style="background: var(--transit-blue); font-size: 1rem;">
+                                    {{ route.route_code }}
+                                </span>
+                            </h5>
+                            <span class="text-muted small">
+                                {{ route.route_stops.count }} stop{{ route.route_stops.count|pluralize }}
+                            </span>
+                        </div>
+                        <h6 class="mb-2">{{ route.route_name }}</h6>
+                        {% if route.description %}
+                            <p class="text-muted small mb-3">{{ route.description|truncatewords:20 }}</p>
+                        {% endif %}
+                        <a href="{% url 'transit:route_detail' route.id %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-arrow-right me-1"></i>View Route
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle me-2"></i>
+            No routes match "{{ query }}". Try a different code or name.
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'transit:favorites' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-star me-1"></i>My Favorites
+        </a>
+    </div>
+</div>
+{% endblock %}

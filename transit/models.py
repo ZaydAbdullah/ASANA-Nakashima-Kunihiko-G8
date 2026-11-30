@@ -64,3 +64,19 @@ class FavoriteRoute(models.Model):
 
     def __str__(self):
         return f"{self.user.username} ★ {self.route.route_code}"
+
+class Timetable(models.Model):
+    route_stop = models.ForeignKey(
+        RouteStop,
+        on_delete=models.CASCADE,
+        related_name='timetables'
+    )
+    arrival_time = models.TimeField()
+    departure_time = models.TimeField()
+
+    class Meta:
+        ordering = ['route_stop', 'arrival_time']
+        unique_together = [('route_stop', 'arrival_time')]
+
+    def __str__(self):
+        return f"{self.route_stop} @ {self.arrival_time.strftime('%H:%M')}"
