@@ -32,14 +32,39 @@ def search_routes(request):
 
 @login_required
 def route_detail(request, route_id):
-    """Show a route with its ordered stops and favorite toggle."""
+    """Show a route with its ordered stops, next arrival ETAs, and favorite toggle."""
+    from datetime import datetime, time
+
     route = get_object_or_404(Route, pk=route_id)
     route_stops = route.route_stops.select_related('stop').order_by('sequence_no')
     is_favorited = FavoriteRoute.objects.filter(user=request.user, route=route).exists()
+
+    now = datetime.now().time()
+    stops_with_eta = []
+    for rs in route_stops:
+        next_slot = rs.timetables.filter(arrival_time__gte=now).order_by('arrival_time').first()
+        if next_slot:
+            now_min = now.hour * 60 + now.minute
+            arr_min = next_slot.arrival_time.hour * 60 + next_slot.arrival_time.minute
+            minutes_until = arr_min - now_min
+            stops_with_eta.append({
+                'route_stop': rs,
+                'next_arrival': next_slot.arrival_time,
+                'minutes_until': minutes_until,
+            })
+        else:
+            stops_with_eta.append({
+                'route_stop': rs,
+                'next_arrival': None,
+                'minutes_until': None,
+            })
+
     return render(request, 'transit/route_detail.html', {
         'route': route,
         'route_stops': route_stops,
+        'stops_with_eta': stops_with_eta,
         'is_favorited': is_favorited,
+        'now': now,
     })
 
 
