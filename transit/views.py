@@ -20,8 +20,10 @@ def search_routes(request):
 
     if query:
         routes = routes.filter(
-            Q(route_code__icontains=query) | Q(route_name__icontains=query)
-        )
+            Q(route_code__icontains=query)
+            | Q(route_name__icontains=query)
+            | Q(route_stops__stop__stop_name__icontains=query)
+        ).distinct()
 
     form = RouteSearchForm(initial={'q': query})
     return render(request, 'transit/search.html', {

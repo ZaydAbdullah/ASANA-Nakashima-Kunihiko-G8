@@ -1,6 +1,7 @@
 {% extends 'accounts/base.html' %}
 {% block title %}{{ route.route_code }} — {{ route.route_name }}{% endblock %}
 {% block content %}
+{# ISS-01 fix: auto-refresh every 30s so ETAs stay current without manual F5 #}
 <meta http-equiv="refresh" content="30">
 <div class="mt-4">
     <div class="mb-3">
