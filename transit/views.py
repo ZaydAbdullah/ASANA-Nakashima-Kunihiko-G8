@@ -1,7 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import Q
+
 
 from .models import Route, Stop, RouteStop, FavoriteRoute
 from .forms import RouteSearchForm
@@ -14,7 +16,7 @@ MAX_FAVORITES = 10  # BR-06
 def search_routes(request):
     """Commuter searches routes by code or name. Lists all active routes by default."""
     query = request.GET.get('q', '').strip()
-    routes = Route.objects.filter(is_active=True)
+    routes = Route.objects.filter(is_active=True).prefetch_related('route_stops')
 
     if query:
         routes = routes.filter(
@@ -33,18 +35,19 @@ def search_routes(request):
 @login_required
 def route_detail(request, route_id):
     """Show a route with its ordered stops, next arrival ETAs, and favorite toggle."""
-    from datetime import datetime, time
+    from datetime import datetime
 
     route = get_object_or_404(Route, pk=route_id)
     route_stops = route.route_stops.select_related('stop').order_by('sequence_no')
     is_favorited = FavoriteRoute.objects.filter(user=request.user, route=route).exists()
 
     now = datetime.now().time()
+    now_min = now.hour * 60 + now.minute
+
     stops_with_eta = []
     for rs in route_stops:
         next_slot = rs.timetables.filter(arrival_time__gte=now).order_by('arrival_time').first()
         if next_slot:
-            now_min = now.hour * 60 + now.minute
             arr_min = next_slot.arrival_time.hour * 60 + next_slot.arrival_time.minute
             minutes_until = arr_min - now_min
             stops_with_eta.append({
@@ -75,20 +78,29 @@ def favorite_toggle(request, route_id):
         return redirect('transit:route_detail', route_id=route_id)
 
     route = get_object_or_404(Route, pk=route_id)
-    existing = FavoriteRoute.objects.filter(user=request.user, route=route).first()
 
-    if existing:
-        existing.delete()
-        messages.success(request, f'Removed {route.route_code} from favorites.')
-    else:
-        if FavoriteRoute.objects.filter(user=request.user).count() >= MAX_FAVORITES:
-            messages.error(
-                request,
-                f'You can only have {MAX_FAVORITES} favorite routes. Remove one first.'
-            )
+    with transaction.atomic():
+        # SECURITY: Only operates on request.user's own favorites.
+        # Filter always includes user=request.user — cannot touch another user's data.
+        existing = FavoriteRoute.objects.select_for_update().filter(
+            user=request.user, route=route
+        ).first()
+
+        if existing:
+            existing.delete()
+            messages.success(request, f'Removed {route.route_code} from favorites.')
         else:
-            FavoriteRoute.objects.create(user=request.user, route=route)
-            messages.success(request, f'Added {route.route_code} to favorites.')
+            count = FavoriteRoute.objects.select_for_update().filter(
+                user=request.user
+            ).count()
+            if count >= MAX_FAVORITES:
+                messages.error(
+                    request,
+                    f'You can only have {MAX_FAVORITES} favorite routes. Remove one first.'
+                )
+            else:
+                FavoriteRoute.objects.create(user=request.user, route=route)
+                messages.success(request, f'Added {route.route_code} to favorites.')
 
     return redirect('transit:route_detail', route_id=route_id)
 
@@ -96,7 +108,7 @@ def favorite_toggle(request, route_id):
 @login_required
 def favorites_list(request):
     """Show all routes the logged-in user has favorited."""
-    favorites = FavoriteRoute.objects.filter(user=request.user).select_related('route')
+    favorites = FavoriteRoute.objects.filter(user=request.user).select_related('route').prefetch_related('route__route_stops')  # ← 4 spaces
     return render(request, 'transit/favorites.html', {
         'favorites': favorites,
         'count': favorites.count(),
