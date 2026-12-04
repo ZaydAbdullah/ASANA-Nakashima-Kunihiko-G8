@@ -1,66 +1,27 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Administration / Overview{% endblock %}
 {% block content %}
-<div class="mt-4">
-    <div class="d-flex align-items-center mb-4">
-        <div class="stop-marker me-3" style="background: var(--safety-yellow); color: var(--charcoal);">
-            <i class="bi bi-shield-fill-check"></i>
-        </div>
-        <div>
-            <h1 class="page-title mb-0">Admin Dashboard</h1>
-            <p class="text-muted mb-0">Welcome back, <strong>{{ user.username }}</strong></p>
-        </div>
-    </div>
-
-    <div class="row g-3 mt-2">
-        <div class="col-md-4">
-            <div class="card h-100" style="border-left: 5px solid var(--transit-blue);">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stop-marker me-3">
-                            <i class="bi bi-people-fill"></i>
-                        </div>
-                        <h5 class="card-title mb-0">Manage Users</h5>
-                    </div>
-                    <p class="card-text text-muted">View and manage all registered users.</p>
-                    <a href="/admin/accounts/customuser/" class="btn btn-primary btn-sm">
-                        <i class="bi bi-arrow-right me-1"></i>User Admin
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100" style="border-left: 5px solid var(--safety-yellow);">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stop-marker" style="background: var(--safety-yellow); color: var(--charcoal);">
-                            <i class="bi bi-signpost-split"></i>
-                        </div>
-                        <h5 class="card-title mb-0">Manage Routes</h5>
-                    </div>
-                    <p class="card-text text-muted">Create, edit, and delete transit routes.</p>
-                    <a href="/admin/transit/route/" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-right me-1"></i>Routes
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100" style="border-left: 5px solid var(--go-green);">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stop-marker" style="background: var(--go-green);">
-                            <i class="bi bi-geo-alt-fill"></i>
-                        </div>
-                        <h5 class="card-title mb-0">Manage Stops</h5>
-                    </div>
-                    <p class="card-text text-muted">Create, edit, and delete transit stops.</p>
-                    <a href="/admin/transit/stop/" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-right me-1"></i>Stops
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+<style>/* ASANA overview — scoped to dashboard pages */
+.ov {max-width:1120px;margin:0 auto;color:#19212D;--ov-navy:#162B3D;--ov-teal:#087F70;--ov-border:#DFE4EA;--ov-slate:#536477;}
+.ov-head{margin:0 0 26px}.ov-kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ov-teal);margin:0 0 9px}.ov-head h2{font-size:clamp(26px,3.2vw,38px);font-weight:700;letter-spacing:-.045em;line-height:1.15;margin:0 0 8px;color:var(--ov-navy)}.ov-head p:last-child{color:var(--ov-slate);margin:0}.ov-hero{position:relative;overflow:hidden;isolation:isolate;background:var(--ov-navy);color:white;border-radius:10px;padding:clamp(24px,4vw,44px);margin-bottom:30px}.ov-art{position:absolute;right:0;top:0;width:45%;height:100%;z-index:-1;opacity:.65;pointer-events:none}.ov-hero .ov-kicker{color:#91D6C9}.ov-hero h3{font-size:clamp(25px,3.3vw,38px);font-weight:700;letter-spacing:-.035em;margin:0 0 10px}.ov-hero p:not(.ov-kicker){color:#D3E0E7;margin:0 0 25px;max-width:34rem}.ov-search{display:flex;gap:8px;max-width:630px;align-items:stretch}.ov-search .form-control{min-width:0;min-height:46px;background:white;color:#19212D;font-size:14px}.ov-search .btn{white-space:nowrap;min-height:46px;background:#087F70;border-color:#087F70;color:white}.ov-search .btn:hover{background:#06695D}.ov-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.ov-section-head h3{font-size:18px;font-weight:700;letter-spacing:-.025em;margin:0}.ov-section-head a,.ov-textlink{color:var(--ov-teal);font-weight:600}.ov-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px}.ov-panel{background:white;border:1px solid var(--ov-border);border-radius:9px;padding:24px;min-width:0}.ov-panel h4{font-size:17px;font-weight:650;margin:12px 0 8px}.ov-panel p{color:var(--ov-slate);margin:0 0 16px}.ov-panel-icon{font-size:25px;color:var(--ov-teal)}.ov-guide{background:#E4F3EF;border-color:#D4EAE4}.ov-guide .ov-kicker{color:#087F70;font-size:10px;margin-bottom:12px}.ov-account{display:flex;align-items:center;gap:14px;margin-top:16px;text-decoration:none;color:#19212D}.ov-account:hover,.ov-row:hover,.ov-module:hover{background:#F0F6F5;text-decoration:none;color:#162B3D}.ov-account span,.ov-row span{flex:1;min-width:0}.ov-account small,.ov-row small{display:block;color:var(--ov-slate);margin-top:4px}.ov-modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}.ov-module{display:flex;flex-direction:column;gap:12px;padding:20px;background:#fff;border:1px solid var(--ov-border);border-radius:8px;color:#19212D;text-decoration:none}.ov-module i{font-size:22px;color:var(--ov-teal)}.ov-module strong{font-size:17px}.ov-module small{color:var(--ov-slate)}.ov-directory{background:white;border:1px solid var(--ov-border);border-radius:9px;overflow:hidden}.ov-row{display:flex;align-items:center;gap:16px;padding:20px;color:#19212D;text-decoration:none;border-bottom:1px solid var(--ov-border)}.ov-row:last-child{border:0}.ov-row>i:first-child{font-size:21px;color:var(--ov-teal);width:28px;text-align:center}.ov-row>i:last-child{color:var(--ov-teal)}.ov a:focus-visible,.ov button:focus-visible{outline:3px solid #087F70;outline-offset:3px}.ov-hero button:focus-visible{outline-color:white}.ov-note{font-size:12px;color:var(--ov-slate);margin-top:16px}.ov-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:850px){.ov-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-art{opacity:.3;width:60%}}@media(max-width:600px){.ov-grid{grid-template-columns:1fr}.ov-search{flex-direction:column}.ov-panel{padding:20px}.ov-row{padding:16px}.ov-hero{padding:24px}.ov-module{padding:15px}.ov-section-head{flex-wrap:wrap}}
+</style>
+<div class="ov">
+<header class="ov-head"><p class="ov-kicker">ASANA / Operations center</p><h2>Network overview</h2><p>Welcome, {{ user.username }}. Manage Cebu's public transport information.</p></header>
+{% if user.role == 'ADMIN' %}
+<div class="ov-section-head"><h3>Management workspace</h3></div>
+<nav class="ov-modules" aria-label="Administrative modules">
+<a class="ov-module" href="/admin/transit/route/"><i class="bi bi-signpost-split" aria-hidden="true"></i><strong>Routes</strong><small>Manage routes →</small></a>
+<a class="ov-module" href="/admin/transit/stop/"><i class="bi bi-geo-alt" aria-hidden="true"></i><strong>Stops</strong><small>Manage stops →</small></a>
+<a class="ov-module" href="/admin/transit/timetable/"><i class="bi bi-clock-history" aria-hidden="true"></i><strong>Timetables</strong><small>Manage schedules →</small></a>
+<a class="ov-module" href="/admin/accounts/customuser/"><i class="bi bi-people" aria-hidden="true"></i><strong>Users</strong><small>Manage accounts →</small></a>
+</nav>
+<section><div class="ov-section-head"><h3>Management directory</h3></div><div class="ov-directory">
+<a class="ov-row" href="/admin/transit/route/"><i class="bi bi-signpost-split" aria-hidden="true"></i><span><strong>Route management</strong><small>Maintain route codes, names and descriptions.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+<a class="ov-row" href="/admin/transit/stop/"><i class="bi bi-geo-alt" aria-hidden="true"></i><span><strong>Stop management</strong><small>Maintain transit stops and location information.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+<a class="ov-row" href="/admin/transit/timetable/"><i class="bi bi-clock-history" aria-hidden="true"></i><span><strong>Timetable management</strong><small>Maintain schedules and arrival information.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+<a class="ov-row" href="/admin/accounts/customuser/"><i class="bi bi-people" aria-hidden="true"></i><span><strong>User management</strong><small>Manage user accounts and access.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+</div></section>
+{% else %}<p class="ov-note">Administrative tools are available to authorized administrators.</p>{% endif %}
 </div>
 {% endblock %}

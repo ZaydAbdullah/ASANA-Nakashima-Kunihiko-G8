@@ -1,66 +1,37 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Commuter Dashboard{% endblock %}
+{% block page_title %}Overview{% endblock %}
 {% block content %}
-<div class="mt-4">
-    <div class="d-flex align-items-center mb-4">
-        <div class="stop-marker me-3">
-            <i class="bi bi-person-walking"></i>
-        </div>
-        <div>
-            <h1 class="page-title mb-0">Commuter Dashboard</h1>
-            <p class="text-muted mb-0">Welcome, <strong>{{ user.username }}</strong></p>
-        </div>
-    </div>
-
-    <div class="row g-3 mt-2">
-        <div class="col-md-4">
-            <div class="card h-100" style="border-left: 5px solid var(--transit-blue);">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stop-marker me-3">
-                            <i class="bi bi-search"></i>
-                        </div>
-                        <h5 class="card-title mb-0">Find Routes</h5>
-                    </div>
-                    <p class="card-text text-muted">Search public transport routes by code or name.</p>
-                    <a href="{% url 'transit:search' %}" class="btn btn-primary btn-sm">
-                        <i class="bi bi-arrow-right me-1"></i>Search Routes
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100" style="border-left: 5px solid var(--safety-yellow);">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stop-marker" style="background: var(--safety-yellow); color: var(--charcoal);">
-                            <i class="bi bi-star-fill"></i>
-                        </div>
-                        <h5 class="card-title mb-0">My Favorites</h5>
-                    </div>
-                    <p class="card-text text-muted">View your saved routes (max 10).</p>
-                    <a href="{% url 'transit:favorites' %}" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-star me-1"></i>View Favorites
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100" style="border-left: 5px solid var(--go-green);">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stop-marker" style="background: var(--go-green);">
-                            <i class="bi bi-person-circle"></i>
-                        </div>
-                        <h5 class="card-title mb-0">My Profile</h5>
-                    </div>
-                    <p class="card-text text-muted">Update your personal information.</p>
-                    <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-right me-1"></i>Go to Profile
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+<style>/* ASANA overview — scoped to dashboard pages */
+.ov {max-width:1120px;margin:0 auto;color:#19212D;--ov-navy:#162B3D;--ov-teal:#087F70;--ov-border:#DFE4EA;--ov-slate:#536477;}
+.ov-head{margin:0 0 26px}.ov-kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ov-teal);margin:0 0 9px}.ov-head h2{font-size:clamp(26px,3.2vw,38px);font-weight:700;letter-spacing:-.045em;line-height:1.15;margin:0 0 8px;color:var(--ov-navy)}.ov-head p:last-child{color:var(--ov-slate);margin:0}.ov-hero{position:relative;overflow:hidden;isolation:isolate;background:var(--ov-navy);color:white;border-radius:10px;padding:clamp(24px,4vw,44px);margin-bottom:30px}.ov-art{position:absolute;right:0;top:0;width:45%;height:100%;z-index:-1;opacity:.65;pointer-events:none}.ov-hero .ov-kicker{color:#91D6C9}.ov-hero h3{font-size:clamp(25px,3.3vw,38px);font-weight:700;letter-spacing:-.035em;margin:0 0 10px}.ov-hero p:not(.ov-kicker){color:#D3E0E7;margin:0 0 25px;max-width:34rem}.ov-search{display:flex;gap:8px;max-width:630px;align-items:stretch}.ov-search .form-control{min-width:0;min-height:46px;background:white;color:#19212D;font-size:14px}.ov-search .btn{white-space:nowrap;min-height:46px;background:#087F70;border-color:#087F70;color:white}.ov-search .btn:hover{background:#06695D}.ov-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.ov-section-head h3{font-size:18px;font-weight:700;letter-spacing:-.025em;margin:0}.ov-section-head a,.ov-textlink{color:var(--ov-teal);font-weight:600}.ov-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px}.ov-panel{background:white;border:1px solid var(--ov-border);border-radius:9px;padding:24px;min-width:0}.ov-panel h4{font-size:17px;font-weight:650;margin:12px 0 8px}.ov-panel p{color:var(--ov-slate);margin:0 0 16px}.ov-panel-icon{font-size:25px;color:var(--ov-teal)}.ov-guide{background:#E4F3EF;border-color:#D4EAE4}.ov-guide .ov-kicker{color:#087F70;font-size:10px;margin-bottom:12px}.ov-account{display:flex;align-items:center;gap:14px;margin-top:16px;text-decoration:none;color:#19212D}.ov-account:hover,.ov-row:hover,.ov-module:hover{background:#F0F6F5;text-decoration:none;color:#162B3D}.ov-account span,.ov-row span{flex:1;min-width:0}.ov-account small,.ov-row small{display:block;color:var(--ov-slate);margin-top:4px}.ov-modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}.ov-module{display:flex;flex-direction:column;gap:12px;padding:20px;background:#fff;border:1px solid var(--ov-border);border-radius:8px;color:#19212D;text-decoration:none}.ov-module i{font-size:22px;color:var(--ov-teal)}.ov-module strong{font-size:17px}.ov-module small{color:var(--ov-slate)}.ov-directory{background:white;border:1px solid var(--ov-border);border-radius:9px;overflow:hidden}.ov-row{display:flex;align-items:center;gap:16px;padding:20px;color:#19212D;text-decoration:none;border-bottom:1px solid var(--ov-border)}.ov-row:last-child{border:0}.ov-row>i:first-child{font-size:21px;color:var(--ov-teal);width:28px;text-align:center}.ov-row>i:last-child{color:var(--ov-teal)}.ov a:focus-visible,.ov button:focus-visible{outline:3px solid #087F70;outline-offset:3px}.ov-hero button:focus-visible{outline-color:white}.ov-note{font-size:12px;color:var(--ov-slate);margin-top:16px}.ov-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:850px){.ov-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-art{opacity:.3;width:60%}}@media(max-width:600px){.ov-grid{grid-template-columns:1fr}.ov-search{flex-direction:column}.ov-panel{padding:20px}.ov-row{padding:16px}.ov-hero{padding:24px}.ov-module{padding:15px}.ov-section-head{flex-wrap:wrap}}
+</style>
+<div class="ov">
+  <header class="ov-head">
+    <p class="ov-kicker">Cebu / Your daily journey</p>
+    <h2>Good to see you, {{ user.username }}.</h2>
+    <p>A simpler way to get around Cebu.</p>
+  </header>
+  <section class="ov-hero" aria-labelledby="ov-search-title">
+    <svg class="ov-art" viewBox="0 0 380 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <g stroke="#416072" stroke-width="1.4" fill="none"><path d="M0 30H380M0 110H380M0 210H380M80 0V260M220 0V260M340 0V260M0 260L260 0M120 260L380 0M0 0L260 260"/></g>
+      <path d="M0 235H55L130 160V105L200 35H290L380 125" fill="none" stroke="#80D5C3" stroke-width="4" stroke-linejoin="round"/>
+      <g fill="#162B3D" stroke="#80D5C3" stroke-width="3"><circle cx="55" cy="235" r="6"/><circle cx="130" cy="160" r="6"/><circle cx="130" cy="105" r="6"/><circle cx="200" cy="35" r="6"/><circle cx="290" cy="35" r="6"/></g>
+    </svg>
+    <p class="ov-kicker">Route discovery</p><h3 id="ov-search-title">Where are you headed?</h3>
+    <p>Find a jeepney or bus route for your next trip.</p>
+    <form class="ov-search" method="get" action="{% url 'transit:search' %}" role="search">
+      <label class="ov-sr" for="overview-q">Route code, name or stop</label>
+      <input id="overview-q" name="q" type="search" class="form-control" placeholder="Route code, name or stop">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-search me-2" aria-hidden="true"></i>Search routes</button>
+    </form>
+  </section>
+  <div class="ov-grid">
+    <section><div class="ov-section-head"><h3>Your saved routes</h3><a href="{% url 'transit:favorites' %}">View favorites <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+      <div class="ov-panel"><i class="bi bi-bookmark ov-panel-icon" aria-hidden="true"></i><h4>Keep your everyday routes close.</h4><p>Save up to 10 favorite routes and access them whenever you need them.</p><a class="ov-textlink" href="{% url 'transit:favorites' %}">Open saved routes <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+    </section>
+    <section><div class="ov-section-head"><h3>Before you leave</h3></div><div class="ov-panel ov-guide"><p class="ov-kicker">Commuter guide</p><h4>Travel smarter.</h4><p>Check the stops along your route and the available arrival estimates before heading out.</p><a class="ov-textlink" href="{% url 'transit:search' %}">Browse routes <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></section>
+  </div>
+  <a class="ov-panel ov-account" href="{% url 'profile' %}"><i class="bi bi-person-circle ov-panel-icon" aria-hidden="true"></i><span><strong>Account settings</strong><small>Manage your personal information.</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
 </div>
 {% endblock %}

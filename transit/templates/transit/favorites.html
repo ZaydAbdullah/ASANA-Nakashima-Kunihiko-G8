@@ -1,54 +1,10 @@
 {% extends 'accounts/base.html' %}
 {% block title %}My Favorites{% endblock %}
+{% block page_title %}My Favorites{% endblock %}
 {% block content %}
-<div class="mt-4">
-    <div class="d-flex align-items-center mb-4">
-        <div class="stop-marker me-3" style="background: var(--safety-yellow); color: var(--charcoal);">
-            <i class="bi bi-star-fill"></i>
-        </div>
-        <div>
-            <h1 class="page-title mb-0">My Favorite Routes</h1>
-            <p class="text-muted mb-0">{{ count }} of {{ max_favorites }} slots used</p>
-        </div>
-    </div>
-
-    {% if favorites %}
-        <div class="row g-3">
-            {% for fav in favorites %}
-            <div class="col-md-6">
-                <div class="card ticket-card h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <span class="badge" style="background: var(--transit-blue); font-size: 0.9rem;">
-                                {{ fav.route.route_code }}
-                            </span>
-                            <small class="text-muted">{{ fav.created_at|date:"M d, Y" }}</small>
-                        </div>
-                        <h6 class="mb-2">{{ fav.route.route_name }}</h6>
-                        <p class="text-muted small mb-3">
-                            {{ fav.route.route_stops.count }} stop{{ fav.route.route_stops.count|pluralize }}
-                        </p>
-                        <a href="{% url 'transit:route_detail' fav.route.id %}" class="btn btn-primary btn-sm">
-                            <i class="bi bi-arrow-right me-1"></i>View Route
-                        </a>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="alert alert-info text-center">
-            <i class="bi bi-star me-2"></i>
-            You haven't added any favorites yet.
-            <a href="{% url 'transit:search' %}" class="alert-link">Search for routes</a>
-            to get started.
-        </div>
-    {% endif %}
-
-    <div class="mt-4">
-        <a href="{% url 'transit:search' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-search me-1"></i>Search Routes
-        </a>
-    </div>
+<div class="mobility-page">
+<header class="mobility-intro"><span class="mobility-kicker">YOUR DAILY JOURNEY</span><h2>Saved routes.</h2><p>Keep the routes you use most within easy reach.</p></header>
+<div class="mobility-section-head"><div><h3>Your collection</h3><p>{{ count }} of {{ max_favorites }} routes saved</p></div><a class="btn btn-primary" href="{% url 'transit:search' %}"><i class="bi bi-plus-lg me-2"></i>Find routes</a></div>
+<div class="card-panel mobility-list">{% for fav in favorites %}<a class="mobility-route" href="{% url 'transit:route_detail' fav.route.id %}"><span class="mobility-code">{{ fav.route.route_code }}</span><div class="mobility-route-main"><strong>{{ fav.route.route_name }}</strong><small>{{ fav.route.route_stops.count }} stop{{ fav.route.route_stops.count|pluralize }} · Saved {{ fav.created_at|date:"M d" }}</small></div><i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% empty %}<div class="empty-state"><i class="bi bi-bookmark empty-state-icon"></i><h3 class="empty-state-title">Your favorites start here</h3><p class="empty-state-desc">Save a route from its details page to find it here.</p><a href="{% url 'transit:search' %}" class="btn btn-primary">Explore routes</a></div>{% endfor %}</div>
 </div>
 {% endblock %}

@@ -1,30 +1,17 @@
 {% extends 'accounts/base.html' %}
-{% block title %}Login{% endblock %}
-{% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card ticket-card">
-            <div class="card-body p-4">
-                <div class="text-center mb-4">
-                    <div class="stop-marker mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.8rem;">
-                        <i class="bi bi-bus-front-fill"></i>
-                    </div>
-                    <h2 class="page-title mb-1">Welcome Back</h2>
-                    <p class="text-muted mb-0">Sign in to find your route</p>
-                </div>
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-primary w-100 mt-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>Login
-                    </button>
-                </form>
-                <hr class="my-4">
-                <p class="text-center mb-0">
-                    New commuter? <a href="{% url 'register' %}" class="fw-bold text-decoration-none">Register here</a>
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
+{% block title %}Sign In{% endblock %}
+{% block auth_content %}
+<main class="auth-wrap">
+<section class="auth-left" aria-label="About ASANA">
+<a href="{% url 'login' %}" class="auth-brand"><span class="auth-brand-mark"><i class="bi bi-bus-front-fill" aria-hidden="true"></i></span> ASANA</a>
+<svg class="auth-map" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true" fill="none">
+<g stroke="#304C60" stroke-width="1"><path d="M0 100H600M0 220H600M0 340H600M100 0V440M280 0V440M460 0V440M0 440L440 0M160 440L600 0M0 40L400 440M200 0L600 400"/></g>
+<path d="M0 350H140L260 230V140L400 0" stroke="#57B7A5" stroke-width="5" stroke-linejoin="round"/><path d="M140 440V350L260 230H450L600 80" stroke="#7897AB" stroke-width="3"/><g fill="#162B3D" stroke="#91D6C9" stroke-width="3"><circle cx="140" cy="350" r="7"/><circle cx="260" cy="230" r="8"/><circle cx="260" cy="140" r="6"/><circle cx="450" cy="230" r="6"/></g></svg><div class="auth-story"><p class="auth-kicker">Cebu / Urban mobility</p><h1 class="auth-headline">Know your route.<br>Before you leave.</h1><p class="auth-subhead">Find routes, discover stops and navigate Cebu's public transport network with confidence.</p></div>
+<div class="auth-footnote">Built for the everyday journey.</div></section>
+<section class="auth-right"><div class="auth-form-wrap"><h2 class="auth-form-title">Welcome back.</h2><p class="auth-form-sub">Sign in to continue your journey.</p>
+{% for message in messages %}<div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>{% endfor %}
+<form method="post" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+<div class="mb-3"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label><input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}" class="form-control{% if form.username.errors %} is-invalid{% endif %}" autocomplete="username" required value="{{ form.username.value|default:'' }}" {% if form.username.errors %}aria-invalid="true" aria-describedby="username-error"{% endif %}>{% if form.username.errors %}<div class="field-error" id="username-error">{{ form.username.errors|join:", " }}</div>{% endif %}</div><div class="mb-3"><label class="form-label" for="{{ form.password.id_for_label }}">Password</label><div class="password-wrap"><input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" class="form-control{% if form.password.errors %} is-invalid{% endif %}" autocomplete="current-password" required {% if form.password.errors %}aria-invalid="true" aria-describedby="password-error"{% endif %}><button type="button" class="password-toggle" data-toggle-password aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div>{% if form.password.errors %}<div class="field-error" id="password-error">{{ form.password.errors|join:", " }}</div>{% endif %}</div><button type="submit" class="btn btn-primary w-100 mt-2">Sign in <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button></form>
+<p class="auth-switch">New to ASANA? <a href="{% url 'register' %}" class="auth-link">Create an account</a></p></div></section></main>
 {% endblock %}

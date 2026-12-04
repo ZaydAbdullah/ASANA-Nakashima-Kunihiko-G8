@@ -1,85 +1,12 @@
 {% extends 'accounts/base.html' %}
-{% block title %}{{ route.route_code }} — {{ route.route_name }}{% endblock %}
+{% block title %}{{ route.route_code }} · {{ route.route_name }}{% endblock %}
+{% block page_title %}{{ route.route_code }} · {{ route.route_name }}{% endblock %}
 {% block content %}
-{# ISS-01 fix: auto-refresh every 30s so ETAs stay current without manual F5 #}
-<meta http-equiv="refresh" content="30">
-<div class="mt-4">
-    <div class="mb-3">
-        <a href="{% url 'transit:search' %}" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>Back to Search
-        </a>
-    </div>
-
-    <div class="card ticket-card mb-4">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                <div>
-                    <span class="badge mb-2" style="background: var(--transit-blue); font-size: 1rem;">
-                        {{ route.route_code }}
-                    </span>
-                    <h2 class="page-title mb-1">{{ route.route_name }}</h2>
-                    {% if route.description %}
-                        <p class="text-muted mb-0">{{ route.description }}</p>
-                    {% endif %}
-                </div>
-                <form method="post" action="{% url 'transit:favorite_toggle' route.id %}">
-                    {% csrf_token %}
-                    {% if is_favorited %}
-                        <button type="submit" class="btn btn-warning">
-                            <i class="bi bi-star-fill me-1"></i>Remove Favorite
-                        </button>
-                    {% else %}
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-star me-1"></i>Add Favorite
-                        </button>
-                    {% endif %}
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <h3 class="h5 mb-3">
-        <i class="bi bi-signpost-split me-2"></i>Stops on this route ({{ route_stops.count }})
-    </h3>
-
-    <div class="list-group mb-4">
-        {% for item in stops_with_eta %}
-        <div class="list-group-item d-flex align-items-center">
-            <span class="badge me-3" style="background: var(--transit-blue); min-width: 40px;">
-                #{{ item.route_stop.sequence_no }}
-            </span>
-            <div class="flex-grow-1">
-                <div class="fw-bold">{{ item.route_stop.stop.stop_name }}</div>
-                {% if item.route_stop.stop.address %}
-                    <small class="text-muted">
-                        <i class="bi bi-geo-alt me-1"></i>{{ item.route_stop.stop.address }}
-                    </small>
-                {% endif %}
-            </div>
-            <div class="text-end">
-                {% if item.minutes_until is not None %}
-                    {% if item.minutes_until <= 5 %}
-                        <span class="badge bg-danger">
-                            <i class="bi bi-clock me-1"></i>{{ item.minutes_until }} min
-                        </span>
-                    {% elif item.minutes_until <= 15 %}
-                        <span class="badge bg-warning text-dark">
-                            <i class="bi bi-clock me-1"></i>{{ item.minutes_until }} min
-                        </span>
-                    {% else %}
-                        <span class="badge bg-success">
-                            <i class="bi bi-clock me-1"></i>{{ item.minutes_until }} min
-                        </span>
-                    {% endif %}
-                    <div class="small text-muted mt-1">
-                        at {{ item.next_arrival|time:"H:i" }}
-                    </div>
-                {% else %}
-                    <span class="badge bg-secondary">No more today</span>
-                {% endif %}
-            </div>
-        </div>
-        {% endfor %}
-    </div>
+<div class="mobility-page">
+<a class="mobility-back" href="{% url 'transit:search' %}"><i class="bi bi-arrow-left me-2"></i>All routes</a>
+<header class="mobility-intro mobility-route-head"><div><span class="mobility-code">{{ route.route_code }}</span><h2>{{ route.route_name }}</h2>{% if route.description %}<p>{{ route.description }}</p>{% endif %}<p class="mobility-meta">{{ route_stops.count }} stops · Updated {{ now|time:"H:i" }}</p></div><form method="post" action="{% url 'transit:favorite_toggle' route.id %}">{% csrf_token %}<button class="btn {% if is_favorited %}btn-outline-secondary{% else %}btn-primary{% endif %}" type="submit"><i class="bi {% if is_favorited %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-2"></i>{% if is_favorited %}Remove favorite{% else %}Save route{% endif %}</button></form></header>
+<div class="mobility-section-head"><div><h3>Stops &amp; next arrivals</h3><p>Arrival estimates update every 30 seconds.</p></div><button type="button" class="btn btn-outline-secondary" onclick="window.location.reload()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button></div>
+<section class="card-panel mobility-stops"><div class="stop-timeline">{% for item in stops_with_eta %}<div class="stop-item"><div class="stop-dot">{{ item.route_stop.sequence_no }}</div><div class="stop-content"><div class="stop-name">{{ item.route_stop.stop.stop_name }}</div>{% if item.route_stop.stop.address %}<div class="stop-address">{{ item.route_stop.stop.address }}</div>{% endif %}</div><div class="stop-eta">{% if item.minutes_until is not None %}<span class="eta-badge {% if item.minutes_until <= 5 %}eta-imminent{% elif item.minutes_until <= 15 %}eta-soon{% else %}eta-later{% endif %}">{{ item.minutes_until }} min</span><span class="eta-time">{{ item.next_arrival|time:"H:i" }}</span>{% else %}<span class="eta-badge eta-none">No service</span>{% endif %}</div></div>{% empty %}<p class="empty-state-desc">No stops are available for this route.</p>{% endfor %}</div></section>
+<script>setTimeout(function(){if(!document.hidden && !document.querySelector('form:focus-within')) window.location.reload();},30000); document.addEventListener('visibilitychange',function(){if(!document.hidden) window.location.reload();});</script>
 </div>
 {% endblock %}
