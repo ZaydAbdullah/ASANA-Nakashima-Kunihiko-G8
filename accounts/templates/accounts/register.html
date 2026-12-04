@@ -1,17 +1,367 @@
 {% extends 'accounts/base.html' %}
+
 {% block title %}Create Account{% endblock %}
+
 {% block auth_content %}
+
 <main class="auth-wrap">
-<section class="auth-left" aria-label="About ASANA">
-<a href="{% url 'login' %}" class="auth-brand"><span class="auth-brand-mark"><i class="bi bi-bus-front-fill" aria-hidden="true"></i></span> ASANA</a>
-<svg class="auth-map" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true" fill="none">
-<g stroke="#304C60" stroke-width="1"><path d="M0 100H600M0 220H600M0 340H600M100 0V440M280 0V440M460 0V440M0 440L440 0M160 440L600 0M0 40L400 440M200 0L600 400"/></g>
-<path d="M0 350H140L260 230V140L400 0" stroke="#57B7A5" stroke-width="5" stroke-linejoin="round"/><path d="M140 440V350L260 230H450L600 80" stroke="#7897AB" stroke-width="3"/><g fill="#162B3D" stroke="#91D6C9" stroke-width="3"><circle cx="140" cy="350" r="7"/><circle cx="260" cy="230" r="8"/><circle cx="260" cy="140" r="6"/><circle cx="450" cy="230" r="6"/></g></svg><div class="auth-story"><p class="auth-kicker">Cebu / Urban mobility</p><h1 class="auth-headline">Every route.<br>Every stop.<br>One account.</h1><p class="auth-subhead">Find routes, discover stops and navigate Cebu's public transport network with confidence.</p></div>
-<div class="auth-footnote">Built for the everyday journey.</div></section>
-<section class="auth-right"><div class="auth-form-wrap"><h2 class="auth-form-title">Create your account</h2><p class="auth-form-sub">Your next journey starts here.</p>
-{% for message in messages %}<div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>{% endfor %}
-<form method="post" novalidate>{% csrf_token %}
-{% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:", " }}</div>{% endif %}
-<div class="mb-3"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label><input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}" class="form-control{% if form.username.errors %} is-invalid{% endif %}" autocomplete="username" required value="{{ form.username.value|default:'' }}" {% if form.username.errors %}aria-invalid="true" aria-describedby="username-error"{% endif %}>{% if form.username.errors %}<div class="field-error" id="username-error">{{ form.username.errors|join:", " }}</div>{% endif %}</div><div class="mb-3"><label class="form-label" for="{{ form.email.id_for_label }}">Email</label><input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" class="form-control{% if form.email.errors %} is-invalid{% endif %}" autocomplete="email" required value="{{ form.email.value|default:'' }}" {% if form.email.errors %}aria-invalid="true" aria-describedby="email-error"{% endif %}>{% if form.email.errors %}<div class="field-error" id="email-error">{{ form.email.errors|join:", " }}</div>{% endif %}</div><div class="mb-3"><label class="form-label" for="{{ form.role.id_for_label }}">Role</label><select id="{{ form.role.id_for_label }}" name="{{ form.role.name }}" class="form-select">{% for value, label in form.role.field.choices %}<option value="{{ value }}" {% if form.role.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% if form.role.errors %}<div class="field-error">{{ form.role.errors|join:", " }}</div>{% endif %}</div><div class="mb-3"><label class="form-label" for="{{ form.password1.id_for_label }}">Password</label><div class="password-wrap"><input type="password" name="{{ form.password1.name }}" id="{{ form.password1.id_for_label }}" class="form-control{% if form.password1.errors %} is-invalid{% endif %}" autocomplete="new-password" required {% if form.password1.errors %}aria-invalid="true" aria-describedby="password1-error"{% endif %}><button type="button" class="password-toggle" data-toggle-password aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div>{% if form.password1.errors %}<div class="field-error" id="password1-error">{{ form.password1.errors|join:", " }}</div>{% endif %}</div><div class="mb-3"><label class="form-label" for="{{ form.password2.id_for_label }}">Confirm password</label><div class="password-wrap"><input type="password" name="{{ form.password2.name }}" id="{{ form.password2.id_for_label }}" class="form-control{% if form.password2.errors %} is-invalid{% endif %}" autocomplete="new-password" required {% if form.password2.errors %}aria-invalid="true" aria-describedby="password2-error"{% endif %}><button type="button" class="password-toggle" data-toggle-password aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div>{% if form.password2.errors %}<div class="field-error" id="password2-error">{{ form.password2.errors|join:", " }}</div>{% endif %}</div><button type="submit" class="btn btn-primary w-100 mt-2">Create account <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button></form>
-<p class="auth-switch">Already have an account? <a href="{% url 'login' %}" class="auth-link">Sign in</a></p></div></section></main>
+
+    <!-- LEFT BRANDING SECTION -->
+
+    <section class="auth-left" aria-label="About ASANA">
+
+        <a href="{% url 'login' %}" class="auth-brand">
+
+            <span class="auth-brand-mark">
+                <i class="bi bi-bus-front-fill"
+                   aria-hidden="true"></i>
+            </span>
+
+            ASANA
+
+        </a>
+
+        <svg class="auth-map"
+             viewBox="0 0 600 440"
+             preserveAspectRatio="xMidYMax slice"
+             aria-hidden="true"
+             fill="none">
+
+            <g stroke="#304C60" stroke-width="1">
+
+                <path d="M0 100H600M0 220H600M0 340H600
+                         M100 0V440M280 0V440M460 0V440
+                         M0 440L440 0M160 440L600 0
+                         M0 40L400 440M200 0L600 400"/>
+
+            </g>
+
+            <path d="M0 350H140L260 230V140L400 0"
+                  stroke="#57B7A5"
+                  stroke-width="5"
+                  stroke-linejoin="round"/>
+
+            <path d="M140 440V350L260 230H450L600 80"
+                  stroke="#7897AB"
+                  stroke-width="3"/>
+
+            <g fill="#162B3D"
+               stroke="#91D6C9"
+               stroke-width="3">
+
+                <circle cx="140" cy="350" r="7"/>
+                <circle cx="260" cy="230" r="8"/>
+                <circle cx="260" cy="140" r="6"/>
+                <circle cx="450" cy="230" r="6"/>
+
+            </g>
+
+        </svg>
+
+        <div class="auth-story">
+
+            <p class="auth-kicker">
+                Cebu / Urban mobility
+            </p>
+
+            <h1 class="auth-headline">
+                Every route.<br>
+                Every stop.<br>
+                One account.
+            </h1>
+
+            <p class="auth-subhead">
+                Find routes, discover stops and navigate
+                Cebu's public transport network with confidence.
+            </p>
+
+        </div>
+
+        <div class="auth-footnote">
+            Built for the everyday journey.
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT REGISTRATION SECTION -->
+
+    <section class="auth-right">
+
+        <div class="auth-form-wrap">
+
+            <h2 class="auth-form-title">
+                Create your account
+            </h2>
+
+            <p class="auth-form-sub">
+                Your next journey starts here.
+            </p>
+
+
+            <!-- ACCOUNT TYPE -->
+
+            <div class="d-flex align-items-center gap-2
+                        rounded-3 p-3 mb-4"
+                 style="background: #E4F3EF; color: #087F70;">
+
+                <i class="bi bi-person-check-fill"
+                   aria-hidden="true"></i>
+
+                <div>
+
+                    <strong>Commuter account</strong>
+
+                    <div class="small">
+                        Your personal access to the ASANA network.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SYSTEM MESSAGES -->
+
+            {% for message in messages %}
+
+                <div class="alert alert-{{ message.tags }}"
+                     role="alert">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- REGISTRATION FORM -->
+
+            <form method="post" novalidate>
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger" role="alert">
+
+                        {{ form.non_field_errors|join:", " }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- USERNAME -->
+
+                <div class="mb-3">
+
+                    <label class="form-label"
+                           for="{{ form.username.id_for_label }}">
+
+                        Username
+
+                    </label>
+
+                    <input type="text"
+                           name="{{ form.username.name }}"
+                           id="{{ form.username.id_for_label }}"
+                           class="form-control{% if form.username.errors %} is-invalid{% endif %}"
+                           autocomplete="username"
+                           value="{{ form.username.value|default:'' }}"
+                           required
+                           {% if form.username.errors %}
+                           aria-invalid="true"
+                           aria-describedby="username-error"
+                           {% endif %}>
+
+                    {% if form.username.errors %}
+
+                        <div class="field-error"
+                             id="username-error">
+
+                            {{ form.username.errors|join:", " }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="mb-3">
+
+                    <label class="form-label"
+                           for="{{ form.email.id_for_label }}">
+
+                        Email
+
+                    </label>
+
+                    <input type="email"
+                           name="{{ form.email.name }}"
+                           id="{{ form.email.id_for_label }}"
+                           class="form-control{% if form.email.errors %} is-invalid{% endif %}"
+                           autocomplete="email"
+                           value="{{ form.email.value|default:'' }}"
+                           required
+                           {% if form.email.errors %}
+                           aria-invalid="true"
+                           aria-describedby="email-error"
+                           {% endif %}>
+
+                    {% if form.email.errors %}
+
+                        <div class="field-error"
+                             id="email-error">
+
+                            {{ form.email.errors|join:", " }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="mb-3">
+
+                    <label class="form-label"
+                           for="{{ form.password1.id_for_label }}">
+
+                        Password
+
+                    </label>
+
+                    <div class="password-wrap">
+
+                        <input type="password"
+                               name="{{ form.password1.name }}"
+                               id="{{ form.password1.id_for_label }}"
+                               class="form-control{% if form.password1.errors %} is-invalid{% endif %}"
+                               autocomplete="new-password"
+                               required
+                               {% if form.password1.errors %}
+                               aria-invalid="true"
+                               aria-describedby="password1-error"
+                               {% endif %}>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            <i class="bi bi-eye"
+                               aria-hidden="true"></i>
+
+                        </button>
+
+                    </div>
+
+                    {% if form.password1.errors %}
+
+                        <div class="field-error"
+                             id="password1-error">
+
+                            {{ form.password1.errors|join:", " }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="mb-3">
+
+                    <label class="form-label"
+                           for="{{ form.password2.id_for_label }}">
+
+                        Confirm password
+
+                    </label>
+
+                    <div class="password-wrap">
+
+                        <input type="password"
+                               name="{{ form.password2.name }}"
+                               id="{{ form.password2.id_for_label }}"
+                               class="form-control{% if form.password2.errors %} is-invalid{% endif %}"
+                               autocomplete="new-password"
+                               required
+                               {% if form.password2.errors %}
+                               aria-invalid="true"
+                               aria-describedby="password2-error"
+                               {% endif %}>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-toggle-password
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            <i class="bi bi-eye"
+                               aria-hidden="true"></i>
+
+                        </button>
+
+                    </div>
+
+                    {% if form.password2.errors %}
+
+                        <div class="field-error"
+                             id="password2-error">
+
+                            {{ form.password2.errors|join:", " }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- SUBMIT BUTTON -->
+
+                <button type="submit"
+                        class="btn btn-primary w-100 mt-2">
+
+                    Create account
+
+                    <i class="bi bi-arrow-right ms-2"
+                       aria-hidden="true"></i>
+
+                </button>
+
+            </form>
+
+
+            <!-- LOGIN LINK -->
+
+            <p class="auth-switch">
+
+                Already have an account?
+
+                <a href="{% url 'login' %}"
+                   class="auth-link">
+
+                    Sign in
+
+                </a>
+
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
 {% endblock %}
