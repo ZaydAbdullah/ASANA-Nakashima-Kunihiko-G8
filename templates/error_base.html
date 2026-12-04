@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Error{% endblock %} | ASANA</title>
+
+    <style>
+        :root {
+            --navy: #162B3D;
+            --teal: #087F70;
+            --mint: #E4F3EF;
+            --muted: #B5C8D5;
+            --border: #395465;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--navy);
+            color: white;
+            font-family: Inter, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-background {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.55;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header {
+            position: relative;
+            z-index: 1;
+            padding: 32px 48px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 4px;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            background: var(--teal);
+            border-radius: 10px;
+        }
+
+        .error-wrapper {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .error-card {
+            width: 100%;
+            max-width: 760px;
+            padding: 60px 40px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: rgba(22, 43, 61, 0.96);
+            text-align: center;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.15);
+        }
+
+        .error-label {
+            color: #91D6C9;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .error-code {
+            margin: 16px 0;
+            font-size: clamp(90px, 20vw, 160px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -7px;
+            color: var(--mint);
+        }
+
+        .error-card.server-error .error-code,
+        .error-card.server-error .error-label {
+            color: #F2D6AB;
+        }
+
+        .route-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 25px auto;
+            max-width: 340px;
+        }
+
+        .route-line {
+            flex: 1;
+            border-top: 2px dashed #57B7A5;
+        }
+
+        .route-stop {
+            width: 12px;
+            height: 12px;
+            border: 2px solid #57B7A5;
+            border-radius: 50%;
+        }
+
+        .route-interruption {
+            width: 34px;
+            height: 34px;
+            border: 1px solid #7897AB;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #91D6C9;
+            font-size: 21px;
+        }
+
+        h1 {
+            margin: 26px 0 12px;
+            font-size: clamp(24px, 4vw, 34px);
+            letter-spacing: -1px;
+        }
+
+        .error-description {
+            max-width: 480px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .button-primary {
+            border: 1px solid var(--teal);
+            background: var(--teal);
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #06695D;
+        }
+
+        .button-secondary {
+            border: 1px solid #7897AB;
+            background: transparent;
+            color: white;
+        }
+
+        .button-secondary:hover {
+            background: #263F52;
+        }
+
+        .button:focus-visible,
+        .brand:focus-visible {
+            outline: 3px solid #91D6C9;
+            outline-offset: 4px;
+        }
+
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 30px 20px;
+            color: #91A8B7;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 24px;
+            }
+
+            .error-card {
+                padding: 40px 24px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Decorative transportation network -->
+
+    <svg class="map-background"
+         viewBox="0 0 1440 900"
+         preserveAspectRatio="xMidYMid slice"
+         aria-hidden="true">
+
+        <g stroke="#304C60"
+           stroke-width="1.5"
+           fill="none">
+
+            <path d="M0 180H1440"/>
+            <path d="M0 420H1440"/>
+            <path d="M0 700H1440"/>
+            <path d="M220 0V900"/>
+            <path d="M520 0V900"/>
+            <path d="M1000 0V900"/>
+            <path d="M1280 0V900"/>
+            <path d="M0 0L900 900"/>
+            <path d="M540 0L1440 900"/>
+            <path d="M0 900L900 0"/>
+
+        </g>
+
+        <path d="M0 700H220L520 420V180L700 0"
+              fill="none"
+              stroke="#57B7A5"
+              stroke-width="4"/>
+
+        <g fill="#162B3D"
+           stroke="#91D6C9"
+           stroke-width="3">
+
+            <circle cx="220" cy="700" r="8"/>
+            <circle cx="520" cy="420" r="8"/>
+            <circle cx="520" cy="180" r="8"/>
+
+        </g>
+
+    </svg>
+
+    <header class="header">
+
+        <a href="{% url 'dashboard_redirect' %}"
+           class="brand">
+
+            <span class="brand-mark"
+                  aria-hidden="true">
+
+                A
+
+            </span>
+
+            ASANA
+
+        </a>
+
+    </header>
+
+    <main class="error-wrapper">
+
+        <section class="error-card {% block error_class %}{% endblock %}">
+
+            <div class="error-label">
+
+                {% block error_label %}{% endblock %}
+
+            </div>
+
+            <div class="error-code">
+
+                {% block error_code %}{% endblock %}
+
+            </div>
+
+            <div class="route-divider" aria-hidden="true">
+
+                <span class="route-stop"></span>
+
+                <span class="route-line"></span>
+
+                <span class="route-interruption">
+                    {% block error_icon %}×{% endblock %}
+                </span>
+
+                <span class="route-line"></span>
+
+                <span class="route-stop"></span>
+
+            </div>
+
+            <h1>
+                {% block error_heading %}{% endblock %}
+            </h1>
+
+            <p class="error-description">
+
+                {% block error_description %}{% endblock %}
+
+            </p>
+
+            <div class="actions">
+
+                <a href="{% url 'dashboard_redirect' %}"
+                   class="button button-primary">
+
+                    ← Back to Dashboard
+
+                </a>
+
+                {% block secondary_action %}{% endblock %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        ASANA · Built for the everyday journey.
+    </footer>
+
+</body>
+
+</html>

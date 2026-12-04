@@ -1,14 +1,34 @@
-{% extends 'accounts/base.html' %}
+{% extends 'error_base.html' %}
+
 {% block title %}Server Error{% endblock %}
-{% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6 text-center">
-        <div class="display-1 fw-bold" style="color: var(--stop-red);">500</div>
-        <h2 class="page-title">Something Went Wrong</h2>
-        <p class="text-muted">The server encountered an error. Please try again later.</p>
-        <a href="{% url 'dashboard_redirect' %}" class="btn btn-primary mt-3">
-            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
-        </a>
-    </div>
-</div>
+
+{% block error_class %}server-error{% endblock %}
+
+{% block error_label %}
+    Temporary Service Interruption
+{% endblock %}
+
+{% block error_code %}500{% endblock %}
+
+{% block error_icon %}!{% endblock %}
+
+{% block error_heading %}
+    A temporary stop in your journey.
+{% endblock %}
+
+{% block error_description %}
+    Something unexpected happened on our end.
+    ASANA is unable to complete your request right now.
+    Please try again in a moment.
+{% endblock %}
+
+{% block secondary_action %}
+
+    <a href="{% url 'dashboard_redirect' %}"
+       class="button button-secondary">
+
+        Return to ASANA
+
+    </a>
+
 {% endblock %}
