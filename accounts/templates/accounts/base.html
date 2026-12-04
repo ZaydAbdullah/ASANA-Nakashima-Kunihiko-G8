@@ -758,6 +758,9 @@
                 <a href="{% url 'transit:search' %}" class="sidebar-link {% if '/transit/search' in request.path %}active{% endif %}">
                     <i class="bi bi-search"></i> Find Routes
                 </a>
+                <a href="{% url 'transit:map' %}" class="sidebar-link {% if request.resolver_match.url_name == 'map' %}active{% endif %}">
+                    <i class="bi bi-map"></i> Transit Map
+                </a>
                 <a href="{% url 'transit:favorites' %}" class="sidebar-link {% if '/transit/favorites' in request.path %}active{% endif %}">
                     <i class="bi bi-bookmark"></i> Favorites
                 </a>
