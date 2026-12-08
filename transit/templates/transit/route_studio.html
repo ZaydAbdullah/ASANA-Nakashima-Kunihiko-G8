@@ -1,0 +1,20 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+{% block title %}Route Studio{% endblock %}
+{% block page_title %}Route Studio{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="{% static 'route_studio/studio.css' %}">
+<section class="rs-page">
+  <header><p class="rs-kicker">ASANA / NETWORK MANAGEMENT</p><h2>Route Studio</h2><p>Correct route geometry between existing stops. Changes are saved as unverified estimates.</p></header>
+  <form id="rs-csrf" hidden>{% csrf_token %}</form>
+  <div class="rs-layout">
+    <aside class="rs-panel"><label for="rs-search">Search routes</label><input id="rs-search" type="search" placeholder="Code or route name"><label for="rs-route">Route</label><select id="rs-route" size="12"></select><p id="rs-source"></p></aside>
+    <div class="rs-panel"><div id="rs-map" aria-label="Route geometry editing map"></div><p>Blue points are editable. Green stops are fixed. Click the map to insert a point after the selected point (or before the last stop).</p></div>
+    <aside class="rs-panel"><label for="rs-leg">Stop-to-stop segment</label><select id="rs-leg"></select><p id="rs-selected"></p><button type="button" id="rs-remove">Remove selected point</button><button type="button" id="rs-reset">Reset segment to straight line</button><button type="button" id="rs-fit">Fit route</button><hr><label><input type="checkbox" id="rs-confirm"> I reviewed the route geometry; it remains unverified.</label><button type="button" id="rs-save" class="rs-primary">Save route geometry</button><p id="rs-status" role="status" aria-live="polite"></p><a href="{% url 'transit:map' %}">Open commuter map</a></aside>
+  </div>
+</section>
+{{ studio_data|json_script:'rs-data' }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'route_studio/studio.js' %}" defer></script>
+{% endblock %}
