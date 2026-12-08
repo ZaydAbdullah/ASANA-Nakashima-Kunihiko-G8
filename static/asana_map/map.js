@@ -1,709 +1,317 @@
-(() => {
-    'use strict';
-
-    // ==========================================
-    // 1. CONFIGURATION
-    // ==========================================
-
-    const CONFIG = {
-        center: [10.3157, 123.8854],
-        zoom: 12,
-        maxZoom: 19,
-        travelMinutes: 8,
-        updateInterval: 1000,
-        nearbyLimit: 5,
-
-        tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-
-        colors: {
-            Jeepney: '#087F70',
-            Bus: '#2563EB',
-            BRT: '#A16207',
-            Other: '#64748B'
-        }
-    };
-
-    // ==========================================
-    // 2. DOM REFERENCES AND DATA
-    // ==========================================
-
-    const $ = id => document.getElementById(id);
-
-    const routes = JSON.parse(
-        $('asana-map-data').textContent
-    );
-
-    const start = Number(JSON.parse(
-        $('asana-map-time').textContent
-    ));
-
-    const tick = performance.now();
-
-    if (!window.L) {
-        $('am-message').textContent =
-            'Map library could not load. Check your internet connection.';
-        return;
-    }
-
-    // ==========================================
-    // 3. MAP INITIALIZATION
-    // ==========================================
-
-    const map = L.map('asana-map').setView(
-        CONFIG.center,
-        CONFIG.zoom
-    );
-
-    const tileLayer = L.tileLayer(CONFIG.tileUrl, {
-        maxZoom: CONFIG.maxZoom,
-
-        referrerPolicy: 'strict-origin-when-cross-origin',
-
-        attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">' +
-            'OpenStreetMap</a> contributors'
-    });
-
-    tileLayer.addTo(map);
-
-    // Handle map tile loading errors
-    tileLayer.on('tileerror', () => {
-        $('am-message').textContent =
-            'Some map tiles could not load. Check your connection or map provider.';
-    });
-
-    // ==========================================
-    // 4. MAP LAYERS
-    // ==========================================
-
-    const geometry = L.layerGroup().addTo(map);
-    const vehicles = L.layerGroup().addTo(map);
-    const nearby = L.layerGroup().addTo(map);
-
-    let selected = null;
-    let line = null;
-
-    const markers = new Map();
-
-    // ==========================================
-    // 5. VEHICLE ICON
-    // ==========================================
-
-    const vehicleIcon = L.divIcon({
-        className: 'am-vehicle',
-
-        html: `
-            <i class="bi bi-bus-front-fill"
-               aria-hidden="true"></i>
-        `,
-
-        iconSize: [30, 28],
-        iconAnchor: [15, 14]
-    });
-
-    // ==========================================
-    // 6. HELPER FUNCTIONS
-    // ==========================================
-
-    function createText(tag, value) {
-        const element = document.createElement(tag);
-
-        element.textContent = value;
-
-        return element;
-    }
-
-    function showMessage(message) {
-        $('am-message').textContent = message;
-    }
-
-    function getRouteColor(route) {
-        return CONFIG.colors[route.kind]
-            || CONFIG.colors.Other;
-    }
-
-    function fitRoute() {
-        if (line && line.getBounds().isValid()) {
-            map.fitBounds(line.getBounds(), {
-                padding: [35, 35],
-                maxZoom: 16
-            });
-        }
-    }
-
-    // ==========================================
-    // 7. ROUTE SELECTION
-    // ==========================================
-
-    function chooseRoute(route) {
-
-        selected = route;
-
-        // Clear previous route information
-        geometry.clearLayers();
-        vehicles.clearLayers();
-        markers.clear();
-
-        line = null;
-
-        $('am-selected').textContent =
-            `${route.code} · ${route.name}`;
-
-        $('am-detail-title').textContent =
-            `${route.code} · Route stops`;
-
-        $('am-detail-note').textContent =
-            'Stored demonstration waypoints in sequence.';
-
-        $('am-detail-link').href = route.url;
-        $('am-detail-link').hidden = false;
-
-        $('am-stops').replaceChildren();
-
-        const coordinates = route.stops.map(stop => [
-            Number(stop.lat),
-            Number(stop.lng)
-        ]);
-
-        if (coordinates.length > 0) {
-
-            drawRoute(route, coordinates);
-            drawStops(route);
-
-            fitRoute();
-
-        } else {
-
-            $('am-detail-note').textContent =
-                'No stops have been entered for this route.';
-        }
-
-        renderRouteList();
-        updateSimulation();
-    }
-
-    // ==========================================
-    // 8. DRAW ROUTE POLYLINE
-    // ==========================================
-
-    function drawRoute(route, coordinates) {
-
-        line = L.polyline(coordinates, {
-            color: getRouteColor(route),
-            weight: 5,
-            opacity: 0.9,
-            dashArray: '8 5',
-            lineJoin: 'round'
-        });
-
-        line.addTo(geometry);
-    }
-
-    // ==========================================
-    // 9. DRAW TRANSPORTATION STOPS
-    // ==========================================
-
-    function drawStops(route) {
-
-        route.stops.forEach((stop, index) => {
-
-            const popup = createText(
-                'div',
-                `${index + 1}. ${stop.name}`
-            );
-
-            if (stop.address) {
-                popup.append(
-                    createText('p', stop.address)
-                );
-            }
-
-            L.circleMarker(
-                [Number(stop.lat), Number(stop.lng)],
-                {
-                    radius: 6,
-                    color: getRouteColor(route),
-                    weight: 2,
-                    fillColor: '#FFFFFF',
-                    fillOpacity: 1
-                }
-            )
-            .bindPopup(popup)
-            .addTo(geometry);
-
-            $('am-stops').append(
-                createText('li', stop.name)
-            );
-
-        });
-    }
-
-    // ==========================================
-    // 10. SEARCH AND TRANSPORTATION FILTERS
-    // ==========================================
-
-    function renderRouteList() {
-
-        const query = $('am-search')
-            .value
-            .trim()
-            .toLowerCase();
-
-        const kind = $('am-kind').value;
-
-        const filteredRoutes = routes.filter(route => {
-
-            const matchesKind =
-                !kind || route.kind === kind;
-
-            const searchableText = [
-                route.code,
-                route.name,
-
-                ...route.stops.map(stop => stop.name)
-
-            ].join(' ').toLowerCase();
-
-            const matchesQuery =
-                searchableText.includes(query);
-
-            return matchesKind && matchesQuery;
-        });
-
-        $('am-list').replaceChildren();
-
-        $('am-count').textContent =
-            `${filteredRoutes.length} routes`;
-
-        if (filteredRoutes.length === 0) {
-
-            $('am-list').append(
-                createText('p', 'No matching routes found.')
-            );
-
-            return filteredRoutes;
-        }
-
-        filteredRoutes.forEach(route => {
-
-            const button = createText('button', '');
-
-            button.type = 'button';
-            button.className = 'am-route';
-
-            button.setAttribute(
-                'aria-pressed',
-                String(selected === route)
-            );
-
-            const code = createText('span', route.code);
-
-            code.className = 'am-code';
-
-            const body = createText('span', route.name);
-
-            body.append(
-                createText(
-                    'small',
-                    `${route.kind} · ${route.stops.length} stops`
-                )
-            );
-
-            button.append(code, body);
-
-            button.addEventListener('click', () => {
-                chooseRoute(route);
-            });
-
-            $('am-list').append(button);
-
-        });
-
-        return filteredRoutes;
-    }
-
-    // ==========================================
-    // 11. SIMULATION CLOCK
-    // ==========================================
-
-    function getSimulationMinutes() {
-
-        const elapsedSeconds =
-            (performance.now() - tick) / 1000;
-
-        const seconds =
-            (start + elapsedSeconds) % 86400;
-
-        return seconds / 60;
-    }
-
-    function updateClock(minute) {
-
-        const hours = String(
-            Math.floor(minute / 60)
-        ).padStart(2, '0');
-
-        const minutes = String(
-            Math.floor(minute % 60)
-        ).padStart(2, '0');
-
-        $('am-clock').textContent =
-            `Cebu time · ${hours}:${minutes}`;
-    }
-
-    // ==========================================
-    // 12. VEHICLE POSITION SIMULATION
-    // ==========================================
-
-    function updateSimulation() {
-
-        const minute = getSimulationMinutes();
-
-        updateClock(minute);
-
-        const activeVehicles = new Set();
-
-        if (selected && selected.stops.length > 1) {
-
-            const duration =
-                (selected.stops.length - 1)
-                * CONFIG.travelMinutes;
-
-            selected.departures.forEach(
-                (departure, index) => {
-
-                    const elapsed =
-                        minute - Number(departure);
-
-                    if (
-                        elapsed < 0 ||
-                        elapsed >= duration
-                    ) {
-                        return;
-                    }
-
-                    const segment = Math.floor(
-                        elapsed / CONFIG.travelMinutes
-                    );
-
-                    const progress = (
-                        elapsed -
-                        segment * CONFIG.travelMinutes
-                    ) / CONFIG.travelMinutes;
-
-                    const currentStop =
-                        selected.stops[segment];
-
-                    const nextStop =
-                        selected.stops[segment + 1];
-
-                    const currentLat = Number(currentStop.lat);
-                    const currentLng = Number(currentStop.lng);
-
-                    const nextLat = Number(nextStop.lat);
-                    const nextLng = Number(nextStop.lng);
-
-                    const position = [
-                        currentLat +
-                            (nextLat - currentLat) * progress,
-
-                        currentLng +
-                            (nextLng - currentLng) * progress
-                    ];
-
-                    activeVehicles.add(index);
-
-                    updateVehicleMarker(index, position);
-                }
-            );
-        }
-
-        // Remove vehicles that completed their trips
-        for (const [index, marker] of markers) {
-
-            if (!activeVehicles.has(index)) {
-
-                vehicles.removeLayer(marker);
-
-                markers.delete(index);
-            }
-        }
-
-        $('am-vehicles').textContent =
-            `${activeVehicles.size} virtual vehicles on selected route`;
-    }
-
-    function updateVehicleMarker(index, position) {
-
-        if (!markers.has(index)) {
-
-            const marker = L.marker(position, {
-                icon: vehicleIcon,
-                title: `Simulated ${selected.code}`
-            });
-
-            marker.bindPopup(
-                createText(
-                    'div',
-                    `Simulated vehicle · ${selected.code}`
-                )
-            );
-
-            marker.addTo(vehicles);
-
-            markers.set(index, marker);
-
-        } else {
-
-            markers.get(index).setLatLng(position);
-        }
-    }
-
-    // ==========================================
-    // 13. FULLSCREEN MAP
-    // ==========================================
-
-    async function toggleFullscreen() {
-
-        try {
-
-            if (document.fullscreenElement) {
-
-                await document.exitFullscreen();
-
-            } else {
-
-                const panel = document.querySelector(
-                    '.am-map-panel'
-                );
-
-                await panel.requestFullscreen();
-            }
-
-        } catch (error) {
-
-            showMessage(
-                'Fullscreen is unavailable in this browser.'
-            );
-        }
-    }
-
-    document.addEventListener(
-        'fullscreenchange',
-        () => {
-
-            map.invalidateSize();
-
-            $('am-full').textContent =
-                document.fullscreenElement
-                    ? 'Exit full screen'
-                    : 'Expand';
-        }
-    );
-
-    // ==========================================
-    // 14. NEARBY STOP DISCOVERY
-    // ==========================================
-
-    function findNearbyStops() {
-
-        if (!navigator.geolocation) {
-
-            showMessage('Location is unavailable.');
-
-            return;
-        }
-
-        showMessage('Finding nearby transportation stops...');
-
-        navigator.geolocation.getCurrentPosition(
-
-            handleLocationSuccess,
-
-            handleLocationError,
-
-            {
-                timeout: 10000,
-                enableHighAccuracy: false
-            }
-        );
-    }
-
-    function handleLocationSuccess({ coords }) {
-
-        nearby.clearLayers();
-
-        const position = [
-            coords.latitude,
-            coords.longitude
-        ];
-
-        // Display commuter location
-        L.circleMarker(position, {
-            radius: 8,
-            color: '#2563EB',
-            fillOpacity: 0.8
+;(() => {
+  'use strict'
+  const $ = id => document.getElementById(id)
+  const routes = JSON.parse($('asana-map-data').textContent)
+  const start = Number(JSON.parse($('asana-map-time').textContent))
+  const started = performance.now()
+  const message = value => {
+    $('am-message').textContent = value
+  }
+  if (!window.L) {
+    message('Map library failed to load.')
+    return
+  }
+  const map = L.map('asana-map').setView([10.3157, 123.8854], 12)
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    referrerPolicy: 'strict-origin-when-cross-origin',
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  })
+  tiles.on('tileerror', () =>
+    message('Background tiles unavailable. Check map provider access.')
+  )
+  tiles.addTo(map)
+  const geometry = L.layerGroup().addTo(map)
+  const vehicles = L.layerGroup().addTo(map)
+  const nearby = L.layerGroup().addTo(map)
+  const colors = {
+    Jeepney: '#087f70',
+    Bus: '#2563eb',
+    BRT: '#a16207',
+    Other: '#64748b'
+  }
+  const icon = L.divIcon({
+    className: 'am-vehicle',
+    html: '<i class="bi bi-bus-front-fill" aria-hidden="true"></i>',
+    iconSize: [30, 28],
+    iconAnchor: [15, 14]
+  })
+  const markers = new Map()
+  let selected = null,
+    line = null,
+    legs = []
+  let demo = false,
+    paused = false,
+    speed = 1,
+    clock = start,
+    last = performance.now()
+  function text (tag, value) {
+    const el = document.createElement(tag)
+    el.textContent = value
+    return el
+  }
+  function fit () {
+    if (line && line.getBounds().isValid())
+      map.fitBounds(line.getBounds(), { padding: [35, 35], maxZoom: 16 })
+  }
+  // Cache cumulative distances for smooth interpolation along each road leg.
+  function prepare (points) {
+    const cumulative = [0]
+    for (let i = 1; i < points.length; i++)
+      cumulative.push(
+        cumulative[i - 1] + map.distance(points[i - 1], points[i])
+      )
+    return { points, cumulative, total: cumulative[cumulative.length - 1] }
+  }
+  function positionAt (leg, fraction) {
+    const { points, cumulative, total } = leg
+    if (!total) return points[0]
+    const target = Math.max(0, Math.min(1, fraction)) * total
+    let i = 1
+    while (i < cumulative.length - 1 && cumulative[i] < target) i++
+    const span = cumulative[i] - cumulative[i - 1]
+    const f = span ? (target - cumulative[i - 1]) / span : 0
+    return points[i - 1].map((v, j) => v + (points[i][j] - v) * f)
+  }
+  function choose (route) {
+    selected = route
+    geometry.clearLayers()
+    vehicles.clearLayers()
+    markers.clear()
+    line = null
+    const coords = route.stops.map(s => [s.lat, s.lng])
+    const color = colors[route.kind] || colors.Other
+    const shape = route.shape
+    legs = shape
+      ? shape.legs.map(l => prepare(l.points))
+      : coords.slice(1).map((p, i) => prepare([coords[i], p]))
+    $('am-selected').textContent = `${route.code} · ${route.name}`
+    $('am-detail-title').textContent = `${route.code} · Route stops`
+    $('am-detail-note').textContent = coords.length
+      ? 'Stored demonstration waypoints in sequence.'
+      : 'No stops entered.'
+    $('am-detail-link').href = route.url
+    $('am-detail-link').hidden = false
+    $('am-stops').replaceChildren()
+    if (coords.length) {
+      line = L.polyline(legs.length ? legs.map(l => l.points) : coords, {
+        color,
+        weight: 5,
+        dashArray: shape ? null : '8 5'
+      }).addTo(geometry)
+      route.stops.forEach((s, i) => {
+        const popup = text('div', `${i + 1}. ${s.name}`)
+        if (s.address) popup.append(text('p', s.address))
+        L.circleMarker([s.lat, s.lng], {
+          radius: 6,
+          color,
+          weight: 2,
+          fillColor: '#fff',
+          fillOpacity: 1
         })
-        .bindPopup('Your device location')
-        .addTo(nearby);
-
-        // Remove duplicate stops
-        const uniqueStops = new Map();
-
-        routes.forEach(route => {
-
-            route.stops.forEach(stop => {
-
-                const key =
-                    `${stop.name}|${stop.lat}|${stop.lng}`;
-
-                uniqueStops.set(key, stop);
-            });
-        });
-
-        // Rank stops by distance
-        const rankedStops = [...uniqueStops.values()]
-
-            .map(stop => ({
-                ...stop,
-
-                distance: map.distance(
-                    position,
-                    [Number(stop.lat), Number(stop.lng)]
-                )
-            }))
-
-            .sort((a, b) => a.distance - b.distance)
-
-            .slice(0, CONFIG.nearbyLimit);
-
-        rankedStops.forEach(stop => {
-
-            const popup = createText(
-                'div',
-                `${stop.name} · ${Math.round(stop.distance)} m`
-            );
-
-            L.circleMarker(
-                [Number(stop.lat), Number(stop.lng)],
-                {
-                    color: '#2563EB',
-                    radius: 7
-                }
-            )
-            .bindPopup(popup)
-            .addTo(nearby);
-        });
-
-        map.fitBounds(
-            L.latLngBounds([
-                position,
-
-                ...rankedStops.map(stop => [
-                    Number(stop.lat),
-                    Number(stop.lng)
-                ])
-            ]),
-            {
-                padding: [30, 30],
-                maxZoom: 16
-            }
-        );
-
-        showMessage(
-            rankedStops.length
-                ? 'Closest stored waypoints by straight-line distance, not verified boarding points.'
-                : 'No stored stops available.'
-        );
+          .bindPopup(popup)
+          .addTo(geometry)
+        $('am-stops').append(text('li', s.name))
+      })
+      fit()
     }
-
-    function handleLocationError() {
-
-        showMessage(
-            'Location permission denied or unavailable. You can still browse routes.'
-        );
-    }
-
-    // ==========================================
-    // 15. EVENT LISTENERS
-    // ==========================================
-
-    function initializeEvents() {
-
-        $('am-search').addEventListener(
-            'input',
-            renderRouteList
-        );
-
-        $('am-kind').addEventListener(
-            'change',
-            renderRouteList
-        );
-
-        $('am-fit').addEventListener(
-            'click',
-            fitRoute
-        );
-
-        $('am-full').addEventListener(
-            'click',
-            toggleFullscreen
-        );
-
-        $('am-near').addEventListener(
-            'click',
-            findNearbyStops
-        );
-    }
-
-    // ==========================================
-    // 16. APPLICATION INITIALIZATION
-    // ==========================================
-
-    function initialize() {
-
-        initializeEvents();
-
-        renderRouteList();
-
-        const requestedRoute =
-            new URLSearchParams(location.search)
-                .get('route');
-
-        const initialRoute =
-            routes.find(route =>
-                route.code === requestedRoute
+    $('am-shape').textContent = shape
+      ? `${
+          shape.source === 'verified'
+            ? 'Manually verified geometry'
+            : shape.manual
+            ? 'Manually edited path — unverified'
+            : 'Estimated road path — transit alignment unverified'
+        } · ${(legs.reduce((sum, l) => sum + l.total, 0) / 1000).toFixed(2)} km`
+      : 'No cached road geometry. Dashed waypoint connections only; not a driving route.'
+    renderList()
+    update()
+  }
+  function renderList () {
+    const q = $('am-search').value.trim().toLowerCase(),
+      kind = $('am-kind').value
+    const filtered = routes.filter(
+      r =>
+        (!kind || r.kind === kind) &&
+        [r.code, r.name, ...r.stops.map(s => s.name)]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
+    )
+    $('am-list').replaceChildren()
+    $('am-count').textContent = `${filtered.length} routes`
+    filtered.forEach(r => {
+      const b = text('button', '')
+      b.type = 'button'
+      b.className = 'am-route'
+      b.setAttribute('aria-pressed', String(selected === r))
+      const c = text('span', r.code)
+      c.className = 'am-code'
+      const body = text('span', r.name)
+      body.append(text('small', `${r.kind} · ${r.stops.length} stops`))
+      b.append(c, body)
+      b.addEventListener('click', () => choose(r))
+      $('am-list').append(b)
+    })
+    if (!filtered.length) $('am-list').append(text('p', 'No matching routes.'))
+  }
+  function update () {
+    const now = performance.now()
+    if (demo) {
+      if (!paused) clock += ((now - last) / 1000) * speed
+    } else clock = start + (now - started) / 1000
+    last = now
+    clock = ((clock % 86400) + 86400) % 86400
+    const minute = clock / 60
+    const hh = String(Math.floor(minute / 60)).padStart(2, '0'),
+      mm = String(Math.floor(minute % 60)).padStart(2, '0')
+    $('am-clock').textContent = `${demo ? 'Demo' : 'Cebu'} time · ${hh}:${mm}`
+    const active = new Set()
+    // Never animate misleading straight-line vehicles if road geometry is absent.
+    if (selected && selected.shape && legs.length)
+      selected.departures.forEach((d, i) => {
+        const elapsed = minute - d
+        if (elapsed < 0 || elapsed >= legs.length * 8) return
+        const segment = Math.floor(elapsed / 8),
+          p = positionAt(legs[segment], (elapsed - segment * 8) / 8)
+        active.add(i)
+        if (!markers.has(i)) {
+          const marker = L.marker(p, {
+            icon,
+            title: `Simulated ${selected.code}`
+          }).addTo(vehicles)
+          marker.bindPopup(
+            text(
+              'div',
+              `Simulated ${selected.code} · Next stop: ${
+                selected.stops[segment + 1].name
+              }`
             )
-            ||
-            routes.find(route =>
-                route.code === 'CIBUS'
-            )
-            ||
-            routes[0];
-
-        if (initialRoute) {
-
-            chooseRoute(initialRoute);
-
+          )
+          markers.set(i, marker)
         } else {
-
-            showMessage(
-                'No active routes. Seed your database first.'
-            );
+          markers.get(i).setLatLng(p)
+          markers
+            .get(i)
+            .setPopupContent(
+              text(
+                'div',
+                `Simulated ${selected.code} · Next stop: ${
+                  selected.stops[segment + 1].name
+                }`
+              )
+            )
         }
-
-        updateSimulation();
-
-        setInterval(
-            updateSimulation,
-            CONFIG.updateInterval
-        );
-
-        requestAnimationFrame(() => {
-            map.invalidateSize();
-        });
+      })
+    for (const [i, m] of markers)
+      if (!active.has(i)) {
+        vehicles.removeLayer(m)
+        markers.delete(i)
+      }
+    $('am-vehicles').textContent =
+      selected && !selected.shape
+        ? 'Vehicle simulation requires road geometry'
+        : `${active.size} virtual vehicles`
+  }
+  $('am-search').addEventListener('input', renderList)
+  $('am-kind').addEventListener('change', renderList)
+  $('am-fit').addEventListener('click', fit)
+  $('am-full').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.querySelector('.am-map-panel').requestFullscreen()
+    } catch (e) {
+      message('Fullscreen unavailable.')
     }
-
-    initialize();
-
-})();
+  })
+  document.addEventListener('fullscreenchange', () => {
+    map.invalidateSize()
+    $('am-full').textContent = document.fullscreenElement
+      ? 'Exit full screen'
+      : 'Expand'
+  })
+  $('am-near').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      message('Location unavailable.')
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        nearby.clearLayers()
+        const p = [coords.latitude, coords.longitude]
+        L.circleMarker(p, { radius: 8, color: '#2563eb', fillOpacity: 0.8 })
+          .bindPopup('Your device location')
+          .addTo(nearby)
+        const unique = new Map()
+        routes.forEach(r =>
+          r.stops.forEach(s => unique.set(`${s.name}|${s.lat}|${s.lng}`, s))
+        )
+        const ranked = [...unique.values()]
+          .map(s => ({ ...s, d: map.distance(p, [s.lat, s.lng]) }))
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 5)
+        ranked.forEach(s =>
+          L.circleMarker([s.lat, s.lng], { color: '#2563eb', radius: 7 })
+            .bindPopup(
+              text(
+                'div',
+                `${s.name} · ${Math.round(s.d)} m straight-line distance`
+              )
+            )
+            .addTo(nearby)
+        )
+        map.fitBounds(L.latLngBounds([p, ...ranked.map(s => [s.lat, s.lng])]), {
+          padding: [30, 30],
+          maxZoom: 16
+        })
+        message('Closest stored waypoints, not verified boarding points.')
+      },
+      () => message('Location permission denied or unavailable.'),
+      { timeout: 10000 }
+    )
+  })
+  function syncControls () {
+    $('am-play').textContent = paused ? 'Play' : 'Pause'
+    $('am-play').disabled = !demo
+    $('am-speed').disabled = !demo
+  }
+  $('am-demo').addEventListener('click', () => {
+    const v = $('am-time').value
+    if (!v) return
+    const [h, m] = v.split(':').map(Number)
+    clock = h * 3600 + m * 60
+    demo = true
+    paused = false
+    last = performance.now()
+    syncControls()
+    update()
+  })
+  $('am-play').addEventListener('click', () => {
+    update()
+    paused = !paused
+    syncControls()
+  })
+  $('am-speed').addEventListener('change', () => {
+    update()
+    speed = Number($('am-speed').value)
+  })
+  $('am-live').addEventListener('click', () => {
+    demo = false
+    paused = false
+    syncControls()
+    update()
+  })
+  syncControls()
+  renderList()
+  const requested = new URLSearchParams(location.search).get('route')
+  const initial =
+    routes.find(r => r.code === requested) ||
+    routes.find(r => r.code === 'CIBUS') ||
+    routes[0]
+  if (initial) choose(initial)
+  else message('No active routes.')
+  update()
+  setInterval(update, 250)
+  requestAnimationFrame(() => map.invalidateSize())
+})()

@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser, Group, Permission
+from django.db.models.functions import Lower
 from django.db import models
 
 
@@ -37,3 +38,11 @@ class CustomUser(AbstractUser):
         if self.is_superuser and self.role != self.Role.ADMIN:
             self.role = self.Role.ADMIN
         super().save(*args, **kwargs)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower('username'),
+                name='unique_username_case_insensitive'
+            ),
+        ]    

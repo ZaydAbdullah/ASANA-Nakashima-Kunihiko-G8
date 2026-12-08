@@ -1,35 +1,71 @@
 """
-Django settings for ASANA project — Phase 1: Account Feature.
+Django settings for ASANA.
+Public Transport Route & Stop Locator — Cebu, Philippines.
 """
 
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+
+# ==========================================
+# PROJECT CONFIGURATION
+# ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'dev-only-insecure-key')
-DEBUG = 'RENDER' not in os.environ
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
-RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+load_dotenv(BASE_DIR / '.env', override=False)
+
+IS_PRODUCTION = (
+    'RENDER' in os.environ
+    or os.getenv('DJANGO_ENV') == 'production'
+)
+
+SECRET_KEY = os.environ['SECRET_KEY']
+
+DEBUG = not IS_PRODUCTION
+
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+]
+
+CSRF_TRUSTED_ORIGINS = []
+
+RENDER_EXTERNAL_HOSTNAME = os.getenv(
+    'RENDER_EXTERNAL_HOSTNAME'
+)
+
 if RENDER_EXTERNAL_HOSTNAME:
+
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
+    CSRF_TRUSTED_ORIGINS.append(
+        f'https://{RENDER_EXTERNAL_HOSTNAME}'
+    )
 
-# Application definition
+# ==========================================
+# INSTALLED APPLICATIONS
+# ==========================================
 
 INSTALLED_APPS = [
+    # Django applications
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # ASANA applications
     'accounts',
     'transit',
 ]
+
+
+# ==========================================
+# MIDDLEWARE
+# ==========================================
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -42,13 +78,30 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+
+# ==========================================
+# URL CONFIGURATION
+# ==========================================
+
 ROOT_URLCONF = 'config.urls'
+
+WSGI_APPLICATION = 'config.wsgi.application'
+
+
+# ==========================================
+# TEMPLATE CONFIGURATION
+# ==========================================
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+
+        'DIRS': [
+            BASE_DIR / 'templates',
+        ],
+
         'APP_DIRS': True,
+
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
@@ -59,35 +112,21 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'config.wsgi.application'
 
-
-# Database — PostgreSQL / Supabase
-
-
-#DATABASES = {
-#    'default': {
-#        'ENGINE': 'django.db.backends.postgresql',
-#        'NAME': os.getenv('DB_NAME', ''),
-#        'USER': os.getenv('DB_USER', ''),
-#        'PASSWORD': os.getenv('DB_PASSWORD', ''),
-#        'HOST': os.getenv('DB_HOST', ''),
-#        'PORT': os.getenv('DB_PORT', '5432'),
-#        'OPTIONS': {
-#            'sslmode': os.getenv('DB_SSLMODE', 'require'),
-#        },
-#    }
-#}
-
+# ==========================================
+# DATABASE — POSTGRESQL / SUPABASE
+# ==========================================
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
+
         'NAME': os.getenv('DB_NAME', ''),
         'USER': os.getenv('DB_USER', ''),
         'PASSWORD': os.getenv('DB_PASSWORD', ''),
         'HOST': os.getenv('DB_HOST', ''),
         'PORT': os.getenv('DB_PORT', '5432'),
+
         'OPTIONS': {
             'sslmode': os.getenv('DB_SSLMODE', 'require'),
         },
@@ -95,60 +134,122 @@ DATABASES = {
 }
 
 
-# Password validation
+# ==========================================
+# AUTHENTICATION
+# ==========================================
+
+AUTH_USER_MODEL = 'accounts.CustomUser'
+
+# Case-insensitive username authentication
+
+AUTHENTICATION_BACKENDS = [
+    'accounts.backends.CaseInsensitiveBackend',
+]
+
+LOGIN_URL = 'login'
+
+LOGIN_REDIRECT_URL = 'dashboard_redirect'
+
+LOGOUT_REDIRECT_URL = 'login'
+
+
+# ==========================================
+# PASSWORD VALIDATION
+# ==========================================
 
 AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
 ]
 
 
-# Internationalization
+# ==========================================
+# INTERNATIONALIZATION
+# ==========================================
 
 LANGUAGE_CODE = 'en-us'
+
 TIME_ZONE = 'Asia/Manila'
+
 USE_I18N = True
+
 USE_TZ = True
 
 
-# Static & media
+# ==========================================
+# STATIC FILES
+# ==========================================
 
 STATIC_URL = '/static/'
 
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+
+# ==========================================
+# MEDIA FILES
+# ==========================================
+
 MEDIA_URL = '/media/'
+
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Email (console backend for dev)
+# ==========================================
+# EMAIL CONFIGURATION
+# ==========================================
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
-# Auth
-
-AUTH_USER_MODEL = 'accounts.CustomUser'
-
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'dashboard_redirect'
-LOGOUT_REDIRECT_URL = 'login'
-
-
-# Default primary key
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-AUTH_USER_MODEL = 'accounts.CustomUser'
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'dashboard_redirect'
-LOGOUT_REDIRECT_URL = 'login'
+# ==========================================
+# SECURITY AND MAP CONFIGURATION
+# ==========================================
 
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+SESSION_COOKIE_HTTPONLY = True
+
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+
+CSRF_COOKIE_SECURE = IS_PRODUCTION
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+X_FRAME_OPTIONS = 'DENY'
+
+SECURE_SSL_REDIRECT = IS_PRODUCTION
+
+# Initial HSTS configuration
+SECURE_HSTS_SECONDS = 3600 if IS_PRODUCTION else 0
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+
+SECURE_HSTS_PRELOAD = False
+
+# Render HTTPS reverse proxy
+if IS_PRODUCTION:
+    SECURE_PROXY_SSL_HEADER = (
+        'HTTP_X_FORWARDED_PROTO',
+        'https'
+    )
+
+
+# ==========================================
+# DEFAULT PRIMARY KEY
+# ==========================================
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
