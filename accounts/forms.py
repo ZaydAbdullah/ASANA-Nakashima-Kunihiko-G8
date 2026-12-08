@@ -1,29 +1,59 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from django.contrib.auth.forms import (
+    UserCreationForm,
+    UserChangeForm,
+)
+from django.db.models import Value
+from django.db.models.functions import Lower
 
 from .models import CustomUser
 
 
 # ==========================================
-# PUBLIC REGISTRATION FORM
+# USERNAME VALIDATION
 # ==========================================
 
-class PublicRegistrationForm(UserCreationForm):
+class UniqueUsernameMixin:
+
+    def clean_username(self):
+
+        username = self.cleaned_data['username']
+
+        users = CustomUser.objects.annotate(
+            normalized_username=Lower('username')
+        ).filter(
+            normalized_username=Lower(Value(username))
+        )
+
+        if self.instance.pk:
+            users = users.exclude(pk=self.instance.pk)
+
+        if users.exists():
+            raise forms.ValidationError(
+                'This username is already taken.'
+            )
+
+        return username
+
+
+# ==========================================
+# PUBLIC REGISTRATION
+# ==========================================
+
+class PublicRegistrationForm(
+    UniqueUsernameMixin,
+    UserCreationForm
+):
 
     class Meta:
         model = CustomUser
-        fields = (
-            'username',
-            'email',
-        )
+        fields = ('username', 'email')
 
     def save(self, commit=True):
+
         user = super().save(commit=False)
 
-        # Public accounts must always be commuters.
         user.role = CustomUser.Role.COMMUTER
-
-        # Prevent unauthorized administrative privileges.
         user.is_staff = False
         user.is_superuser = False
 
@@ -34,37 +64,35 @@ class PublicRegistrationForm(UserCreationForm):
 
 
 # ==========================================
-# ADMIN USER CREATION FORM
+# ADMIN USER CREATION
 # ==========================================
 
-class CustomUserCreationForm(UserCreationForm):
+class CustomUserCreationForm(
+    UniqueUsernameMixin,
+    UserCreationForm
+):
 
     class Meta:
         model = CustomUser
-        fields = (
-            'username',
-            'email',
-            'role',
-        )
+        fields = ('username', 'email', 'role')
 
 
 # ==========================================
-# ADMIN USER CHANGE FORM
+# ADMIN USER MANAGEMENT
 # ==========================================
 
-class CustomUserChangeForm(UserChangeForm):
+class CustomUserChangeForm(
+    UniqueUsernameMixin,
+    UserChangeForm
+):
 
     class Meta:
         model = CustomUser
-        fields = (
-            'username',
-            'email',
-            'role',
-        )
+        fields = ('username', 'email', 'role')
 
 
 # ==========================================
-# PROFILE UPDATE FORM
+# PROFILE MANAGEMENT
 # ==========================================
 
 class ProfileUpdateForm(forms.ModelForm):
